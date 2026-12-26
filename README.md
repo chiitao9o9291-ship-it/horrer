@@ -7,20 +7,20 @@
 
 すべてフレームワーク・外部CDN・外部ファイルなしの静的ファイルで構成されており、パスは相対パス（`./`）で統一しています（GitHub Pagesのサブディレクトリ公開対応）。
 
-- `index.html` — 画面構造（タイトル／質問／99%停止ローディング／エンディング）
-- `style.css` — `:root` のCSS変数による4段階の視覚崩壊・ノイズ・グリッチ・スマホ100dvhレイアウト
-- `app.js` — `CONFIG`・`QUESTIONS`・ホラーギミック・3分岐エンディング・Web Audio APIシンセサイザー
+- `index.html` — 画面構造（タイトル／質問／99%停止ローディング／エンディング）およびオフラインSVGジャンプスケア層
+- `style.css` — `:root` のCSS変数による4段階の視覚崩壊・ノイズ・グリッチ・ジャンプスケア演出・スマホ100dvhレイアウト
+- `app.js` — `CONFIG`（ジャンプスケア設定含む）・`QUESTIONS`（深層心理投影法＆過去回答引用付き全10問）・ホラーギミック・3分岐エンディング・Web Audio APIシンセサイザー
 - `manifest.json` — PWAマニフェスト（相対パス指定）
-- `sw.js` — 完全オフライン対応Service Worker（固有キャッシュ `daily-check-v1` のみ管理）
+- `sw.js` — 完全オフライン対応Service Worker（固有キャッシュ `daily-check-v2` のみ管理）
 - `icon.svg` — 通常アプリに偽装した明るいスマイル＆チェックマークアイコン
 
 ## 複数ゲーム共存・PWA仕様
 
-- Service Worker キャッシュ名：`daily-check-v1`（削除対象は `daily-check-` プレフィックスのみ）
+- Service Worker キャッシュ名：`daily-check-v2`（削除対象は `daily-check-` プレフィックスのみ）
 - `skipWaiting()` / `clients.claim()` による即時反映
 - `localStorage` 保存キー：`daily-check-save-v1`（エンディング回収状況を保存）
 
 ## カスタマイズ方法
 
-- **色・ノイズ強度・揺れ速度・グリッチ幅の調整**：`style.css` 先頭の `:root` 変数と `body.phase-2`〜`phase-4` を編集してください。
-- **質問文・選択肢・チラつきワード・バナー・エンディングの調整**：`app.js` 先頭の `CONFIG` オブジェクトと `QUESTIONS` 配列を編集してください。
+- **色・ノイズ強度・揺れ速度・グリッチ幅・ジャンプスケア迫り出し倍率の調整**：`style.css` 先頭の `:root` 変数と `body.phase-2`〜`phase-4` を編集してください。
+- **質問文・選択肢・チラつきワード・バナー・ジャンプスケア（ON/OFF・時間・振動）・エンディングの調整**：`app.js` 先頭の `CONFIG` オブジェクトと `QUESTIONS` 配列を編集してください。

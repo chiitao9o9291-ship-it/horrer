@@ -10,7 +10,7 @@
 const CACHE_PREFIX = 'daily-check-';
 
 /** 現在のキャッシュバージョン（更新時はここを v2, v3... に変更） */
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v2';
 
 /** 使用するキャッシュ名 */
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;

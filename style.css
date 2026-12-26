@@ -56,6 +56,9 @@
   --glitch-color-a: rgba(210, 42, 62, 0.72);
   --glitch-color-b: rgba(56, 178, 196, 0.58);
   --phase-transition: 1.4s ease;  /* 段階移行時のじわじわした変色速度 */
+  --scare-bg: #040406;            /* ジャンプスケア背景色（光過敏配慮で暗色固定） */
+  --scare-zoom-end: 1.24;         /* ジャンプスケア時の迫り出し倍率 */
+  --scare-shake-px: 7px;          /* ジャンプスケア時の画面震え幅 */
 
   /* ===== 4. 現在適用される動的テーマトークン（初期は第1段階） ===== */
   --bg-top: var(--normal-bg-top);
@@ -234,6 +237,124 @@ button {
 
 .blackout-layer.is-active {
   opacity: 1;
+}
+
+/* ==========================================================================
+ * ジャンプスケア用オーバーレイ（光過敏配慮：白点滅なし・暗転迫り出し＋震え）
+ * ========================================================================== */
+.jumpscare-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #12090c 0%, var(--scare-bg) 68%);
+  pointer-events: auto;
+}
+
+.jumpscare-overlay.is-peek {
+  background: radial-gradient(circle at 50% 45%, rgba(18, 9, 12, 0.9) 0%, rgba(4, 4, 6, 0.94) 72%);
+}
+
+.jumpscare-stage {
+  position: relative;
+  width: min(92vw, 390px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.jumpscare-face {
+  width: 100%;
+  height: auto;
+  max-height: 76dvh;
+  filter:
+    drop-shadow(-3px 0 0 rgba(205, 32, 48, 0.65))
+    drop-shadow(3px 0 0 rgba(56, 178, 196, 0.45))
+    contrast(1.18);
+  will-change: transform;
+}
+
+.jumpscare-overlay.is-peek .jumpscare-stage {
+  animation: scare-tremor 0.14s steps(3) infinite;
+}
+
+.jumpscare-overlay.is-full .jumpscare-stage {
+  animation: scare-tremor 0.11s steps(3) infinite;
+}
+
+.jumpscare-overlay.is-peek .jumpscare-face {
+  animation: scare-lunge-peek 0.44s cubic-bezier(0.12, 0.92, 0.2, 1) forwards;
+}
+
+.jumpscare-overlay.is-full .jumpscare-face {
+  animation: scare-lunge-full 0.92s cubic-bezier(0.1, 0.95, 0.18, 1) forwards;
+}
+
+.jumpscare-caption {
+  margin-top: -18px;
+  font-size: clamp(1.25rem, 6.2vw, 1.7rem);
+  font-weight: 900;
+  letter-spacing: 0.24em;
+  color: #e2e5eb;
+  text-shadow:
+    -3px 0 rgba(210, 34, 52, 0.85),
+    3px 0 rgba(62, 184, 202, 0.65);
+  animation: scare-tremor 0.13s steps(2) infinite;
+}
+
+@keyframes scare-lunge-peek {
+  0% {
+    opacity: 0.3;
+    transform: scale(0.76) translateY(18px);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.06) translateY(-4px);
+  }
+  100% {
+    opacity: 0.95;
+    transform: scale(1.12) translateY(0);
+  }
+}
+
+@keyframes scare-lunge-full {
+  0% {
+    opacity: 0.35;
+    transform: scale(0.56) translateY(28px);
+  }
+  24% {
+    opacity: 1;
+    transform: scale(var(--scare-zoom-end)) translateY(-6px);
+  }
+  75% {
+    opacity: 1;
+    transform: scale(calc(var(--scare-zoom-end) + 0.06)) translateY(2px);
+  }
+  100% {
+    opacity: 0.92;
+    transform: scale(calc(var(--scare-zoom-end) + 0.1)) translateY(0);
+  }
+}
+
+@keyframes scare-tremor {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(calc(var(--scare-shake-px) * -1), calc(var(--scare-shake-px) * 0.6));
+  }
+  50% {
+    transform: translate(var(--scare-shake-px), calc(var(--scare-shake-px) * -0.5));
+  }
+  75% {
+    transform: translate(calc(var(--scare-shake-px) * -0.7), calc(var(--scare-shake-px) * -0.7));
+  }
+  100% {
+    transform: translate(calc(var(--scare-shake-px) * 0.5), calc(var(--scare-shake-px) * 0.5));
+  }
 }
 
 /* ==========================================================================
@@ -627,9 +748,9 @@ body.phase-4 .top-brand-icon {
 }
 
 .question-text {
-  font-size: clamp(1.04rem, 4.4vw, 1.24rem);
+  font-size: clamp(0.96rem, 4.0vw, 1.16rem);
   font-weight: 800;
-  line-height: 1.52;
+  line-height: 1.48;
   color: var(--text-main);
   letter-spacing: 0.01em;
 }
