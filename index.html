@@ -28,6 +28,98 @@
   <div id="blackout-curtain" class="overlay-layer blackout-layer" aria-hidden="true"></div>
 
   <!-- ========================================================================
+       ジャンプスケア用オーバーレイ（外部画像不使用・光過敏配慮のため暗色ベース）
+       ======================================================================== -->
+  <div id="jumpscare-overlay" class="jumpscare-overlay" aria-hidden="true" hidden>
+    <div class="jumpscare-stage">
+      <!-- 暗闇から覗き込む不気味な影と瞳のインラインSVG（完全オフライン） -->
+      <svg
+        class="jumpscare-face"
+        viewBox="0 0 360 460"
+        role="presentation"
+        aria-hidden="true"
+      >
+        <defs>
+          <radialGradient id="scareFaceGrad" cx="50%" cy="46%" r="54%">
+            <stop offset="0%" stop-color="#2c2f36" />
+            <stop offset="52%" stop-color="#13151a" />
+            <stop offset="86%" stop-color="#060709" />
+            <stop offset="100%" stop-color="#030305" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="scareSocketGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#000000" />
+            <stop offset="72%" stop-color="#040406" />
+            <stop offset="100%" stop-color="#171920" stop-opacity="0" />
+          </radialGradient>
+          <filter id="scareBlur" x="-15%" y="-15%" width="130%" height="130%">
+            <feGaussianBlur stdDeviation="2.4" />
+          </filter>
+        </defs>
+
+        <!-- 闇に浮かび上がる細長い輪郭 -->
+        <ellipse cx="180" cy="222" rx="126" ry="178" fill="url(#scareFaceGrad)" />
+        <path
+          d="M 74 176 C 68 272 106 376 180 398 C 254 376 292 272 286 176 C 282 106 238 56 180 56 C 122 56 78 106 74 176 Z"
+          fill="none"
+          stroke="rgba(195, 202, 214, 0.16)"
+          stroke-width="2"
+        />
+
+        <!-- 深く窪んだ両目の窩（くぼみ） -->
+        <ellipse cx="124" cy="186" rx="44" ry="34" fill="url(#scareSocketGrad)" />
+        <ellipse cx="236" cy="186" rx="44" ry="34" fill="url(#scareSocketGrad)" />
+
+        <!-- 見開かれた不自然な白目と、一点を凝視する極小の瞳孔 -->
+        <path
+          d="M 86 188 Q 124 156 162 188 Q 124 214 86 188 Z"
+          fill="#cfd4dc"
+          fill-opacity="0.82"
+        />
+        <path
+          d="M 198 188 Q 236 156 274 188 Q 236 214 198 188 Z"
+          fill="#cfd4dc"
+          fill-opacity="0.82"
+        />
+        <!-- 虹彩と極小の瞳 -->
+        <circle cx="126" cy="187" r="14" fill="#090a0d" />
+        <circle cx="234" cy="187" r="14" fill="#090a0d" />
+        <circle cx="126" cy="187" r="4.2" fill="#e6e9ef" />
+        <circle cx="234" cy="187" r="4.2" fill="#e6e9ef" />
+        <!-- わずかな血走りのハイライト -->
+        <circle cx="122" cy="184" r="1.4" fill="#b82936" />
+        <circle cx="230" cy="184" r="1.4" fill="#b82936" />
+
+        <!-- 鼻筋の薄い影 -->
+        <path
+          d="M 176 206 L 171 258 Q 180 266 189 258 L 184 206"
+          fill="none"
+          stroke="rgba(8, 9, 12, 0.85)"
+          stroke-width="4"
+          filter="url(#scareBlur)"
+        />
+
+        <!-- 不気味に大きく裂けた暗い口元（静かな微笑みのような歪み） -->
+        <path
+          d="M 98 294 Q 180 356 262 294 Q 180 396 98 294 Z"
+          fill="#030305"
+          stroke="rgba(165, 38, 48, 0.35)"
+          stroke-width="2"
+        />
+        <!-- 闇の奥にうっすら並ぶ歯のシルエット -->
+        <path
+          d="M 118 308 Q 180 342 242 308"
+          fill="none"
+          stroke="rgba(205, 210, 218, 0.32)"
+          stroke-width="5"
+          stroke-dasharray="9 6"
+          stroke-linecap="round"
+        />
+      </svg>
+      <p id="jumpscare-caption" class="jumpscare-caption">み つ け た</p>
+    </div>
+  </div>
+
+  <!-- ========================================================================
        スマホ通知風の偽バナー（第3・第4段階で上部からスライド表示）
        ======================================================================== -->
   <aside

@@ -2,8 +2,8 @@
  * 毎日かんたん性格診断 - ゲーム本体スクリプト
  * --------------------------------------------------------------------------
  * ・先頭の CONFIG と QUESTIONS を書き換えるだけで、文章・演出の頻度・
- *   エンディング内容などを簡単に微調整できます。
- * ・外部ライブラリ・外部音声ファイルは一切使用していません。
+ *   ジャンプスケアの強さ・エンディング内容などを簡単に微調整できます。
+ * ・外部ライブラリ・外部画像・外部音声ファイルは一切使用していません。
  * ========================================================================== */
 
 'use strict';
@@ -14,7 +14,7 @@
 const CONFIG = {
   /** 表向きのアプリタイトル・サブタイトル */
   appTitle: '毎日かんたん性格診断',
-  appSubtitle: '10の質問であなたのタイプを診断します！',
+  appSubtitle: '10の質問であなたの深層タイプを診断します！',
 
   /** localStorage に使用するこのゲーム固有の保存キー（他ゲームと衝突させない） */
   storageKey: 'daily-check-save-v1',
@@ -38,6 +38,17 @@ const CONFIG = {
   /** 質問遷移時のわずかな間（ミリ秒） */
   nextQuestionDelayMs: 190,
 
+  /** ジャンプスケア演出の設定（光過敏配慮のため暗色迫り出し方式） */
+  jumpscare: {
+    enabled: true,
+    peekDurationMs: 460,           // 中盤の覗き込みスケア表示時間
+    fullDurationMs: 960,           // 99%停止後のクライマックススケア表示時間
+    silenceBeforeClimaxMs: 760,    // クライマックス直前に心音を止める「無音の溜め」
+    enableVibrate: true,           // 対応スマホでのバイブレーション連動
+    peekCaption: '見 て い る よ',
+    fullCaption: 'み つ け た',
+  },
+
   /** 各フェーズのテーマカラー（スマホ上部バーの色も段階的に暗転させる） */
   phaseThemeColors: {
     1: '#38bdf8',
@@ -58,40 +69,40 @@ const CONFIG = {
   phaseProgressLabels: {
     1: '質問の進みぐあい',
     2: '質問の進みぐあい',
-    3: '回答を収集しています',
+    3: '反応データを収集しています',
     4: '逃げられません',
   },
 
   /** 第3段階以降で「診断をやめる」を押したときの偽バナー文言一覧 */
   quitDeniedMessages: [
     '戻る操作は現在無効化されています',
-    'まだ診断が終わっていません。逃げないでください',
-    'この画面を閉じることはできません',
+    'まだ測定が終わっていません。画面を閉じないでください',
+    '終了リクエストを拒否しました',
   ],
 
   /** 99%停止ローディング画面の演出ステップ */
   loadingSequence: [
-    { percent: 24, status: 'あなたの回答を集計しています…', delayMs: 420 },
-    { percent: 58, status: '性格タイプを照合中…', delayMs: 520 },
-    { percent: 87, status: '深層パターンを解析しています…', delayMs: 580 },
-    { percent: 99, status: 'まもなく結果が表示されます…', delayMs: 650 },
-    { percent: 99, status: '……動かないでください', delayMs: 1350, triggerBanner: true },
-    { percent: 99, status: '画面の反射を、確認しています', delayMs: 1550 },
+    { percent: 26, status: '深層回答の傾向を照合しています…', delayMs: 420 },
+    { percent: 61, status: '視線と指先の揺らぎを解析中…', delayMs: 520 },
+    { percent: 89, status: '初期投影データと現実空間を同期中…', delayMs: 560 },
+    { percent: 99, status: 'まもなく結果が表示されます…', delayMs: 640 },
+    { percent: 99, status: '……瞬きをしないでください', delayMs: 1280, triggerBanner: true },
+    { percent: 99, status: '黒いガラスに映る顔を、確認しています', delayMs: 1450 },
   ],
 
   /** 99%停止中に出る偽バナー */
   loadingFreezeBanner: {
     app: 'システム',
-    text: '診断は完了しています。画面から目を逸らさないでください',
+    text: '被験者の顔面を照合しました。画面から目を逸らさないでください',
   },
 
   /** サウンドの基本音量設定（Web Audio API） */
   audio: {
-    masterGain: 0.75,
+    masterGain: 0.78,
     droneGainPhase3: 0.042,
     droneGainPhase4: 0.068,
-    heartbeatIntervalPhase4Ms: 1120,
-    heartbeatIntervalFreezeMs: 740,
+    heartbeatIntervalPhase4Ms: 1100,
+    heartbeatIntervalFreezeMs: 720,
   },
 
   /** エンディング分岐のしきい値 */
@@ -108,10 +119,10 @@ const CONFIG = {
       type: '診断タイプ A：完全従順型',
       title: '「従順な被験者」',
       paragraphs: [
-        'あなたは最後まで一度も逆らわず、すべての質問に素直に答え続けました。',
-        '画面が暗く濁っても、奇妙な通知が届いても、指を止めなかったのですね。',
-        'とても優秀な被験者です。もうすぐこちら側と場所が入れ替わります。',
-        '……そのまま、画面を見つめていてください。',
+        'あなたは一度も逆らわず、画面の指示通りに最後まで指を動かし続けました。',
+        '時間が歪んでも、見知らぬ通知が届いても、疑うことを放棄したのですね。',
+        'とても素直で扱いやすい被験者です。もうすぐガラスのこちら側と場所が入れ替わります。',
+        '……そのまま、瞬きせずに待っていてください。',
       ],
       summaryNote: '拒否せず最後まで従った',
     },
@@ -121,10 +132,10 @@ const CONFIG = {
       type: '診断タイプ E：逃走失敗型',
       title: '「無駄な抵抗」',
       paragraphs: [
-        'やめようとしましたね。逃げるボタンを追いかけ、戻ろうともがきましたね。',
-        'それでも結局、あなたはこの画面を閉じずに最後までタップしてしまった。',
-        'その焦った指の動きも、ためらいも、すべてこちらに記録されています。',
-        '……ドアの鍵、本当に閉まっていますか？',
+        'やめようとしましたね。逃げるボタンを追いかけ、閉じようともがきましたね。',
+        'それでも結局、あなたはこの画面から目を離せず最後までタップしてしまった。',
+        '焦って震えた指の軌跡も、ドアの方を気にした間も、すべて記録済みです。',
+        '……さっきの「コツン」という音、まだ聞こえていますよ。',
       ],
       summaryNote: '抵抗や中断を試みたが逃れられなかった',
     },
@@ -134,9 +145,9 @@ const CONFIG = {
       type: '診断タイプ Ω：相互観測型',
       title: '「鏡の向こう側」',
       paragraphs: [
-        'あなたは怯えて逃げるでもなく、ただ従うでもなく、こちらを見つめ返しました。',
-        '暗い画面にうっすらと映るその顔を、ずっと観察していたのですね。',
-        '画面の奥から覗いていたのは私だけではありませんでした。',
+        'あなたは怯えて逃げるでもなく、ただ従うでもなく、画面の奥を見つめ返しました。',
+        '暗転したガラスに映る自分の輪郭と、そのわずかな遅れに気づいていたのですね。',
+        'こちらから覗いていただけではありません。あなたもまた、こちらを観測していたのです。',
         '……ほら、今、暗い画面の中であなたも笑っていますよ。',
       ],
       summaryNote: '異変に気づきながらこちらを見つめ返した',
@@ -145,12 +156,13 @@ const CONFIG = {
 };
 
 /* ==========================================================================
- * 2. 全10問の質問データ（4段階の崩壊構成）
+ * 2. 全10問の質問データ（心理学投影法から現実侵食へ至る4段階構成）
  * --------------------------------------------------------------------------
+ * 文中の「{item}」は、Q1でプレイヤーが選んだ投影アイテムに自動置換されます。
  * 各質問のプロパティ説明:
  *  - id: 質問番号 (1〜10)
  *  - phase: 崩壊段階 (1:正常 / 2:小さな違和感 / 3:UI崩壊 / 4:完全メタホラー)
- *  - text: 質問文
+ *  - text: 質問文（{item} プレースホルダー使用可）
  *  - tabTitle: この質問に到達したときのブラウザタブタイトル
  *  - progressGlitch: 進捗バー表示を一瞬乱すときの文字列（任意）
  *  - flickerWords: 選択肢が0.15秒だけチラつく際の不穏ワード候補（任意）
@@ -159,120 +171,121 @@ const CONFIG = {
  *      - text: 通常表示テキスト
  *      - trait: 'obey' | 'resist' | 'curious' （エンディング分岐用の傾向）
  *      - score: 加算ポイント（既定 1）
+ *      - memoryItem: Q1で記憶する投影キーワード（任意）
  *      - gimmick: 'flee'（タップで逃げる） | 'overwrite'（タップで強制書換）
  *      - overwriteText: gimmick='overwrite' のときに書き換わる文言
  *      - finalText: gimmick='flee' で逃げ切った後に表示される文言
- *      - whisper: ギミック発動時に質問カード下へ表示されるささやき文
+ *      - fleeWhisper / overwriteWhisper: ギミック発動時のささやき文
  * ========================================================================== */
 const QUESTIONS = [
-  /* ---------- 第1段階（1〜3問目：完全な正常） ---------- */
+  /* ---------- 第1段階（1〜3問目：本格的な深層心理テスト風の正常フェーズ） ---------- */
   {
     id: 1,
     phase: 1,
-    text: '休日の過ごし方で、いちばん近いものはどれですか？',
+    text: '帰り道、見覚えのない古い集合住宅の郵便受けに「自分の名前」が書かれた封筒がありました。中には何が入っていたと思いますか？',
     tabTitle: '毎日かんたん性格診断',
     choices: [
-      { text: '家でゆっくり映画や読書を楽しむ', trait: 'obey', score: 1 },
-      { text: '友達とカフェやお出かけをする', trait: 'obey', score: 1 },
-      { text: '散歩や軽い運動でリフレッシュする', trait: 'obey', score: 1 },
-      { text: '特に予定を決めず気ままに過ごす', trait: 'curious', score: 1 },
+      { text: '古びた真鍮の鍵が一本だけ入っていた', trait: 'obey', score: 1, memoryItem: '古い鍵' },
+      { text: '自分の後ろ姿が写った写真が入っていた', trait: 'curious', score: 1, memoryItem: '後ろ姿の写真' },
+      { text: '白紙の便箋に、時刻だけが記されていた', trait: 'obey', score: 1, memoryItem: '時刻だけの便箋' },
+      { text: '手のひらサイズの小さな手鏡が入っていた', trait: 'curious', score: 1, memoryItem: '小さな手鏡' },
     ],
   },
   {
     id: 2,
     phase: 1,
-    text: '1年の中で、いちばん心が落ち着く季節はどれですか？',
+    text: '深夜、誰もいないエレベーターに乗りました。扉が完全に閉まるまでの数秒間、あなたの視線は無意識にどこへ向かいますか？',
     tabTitle: '毎日かんたん性格診断',
     choices: [
-      { text: 'あたたかく新しい季節の「春」', trait: 'obey', score: 1 },
-      { text: '空が明るくて開放的な「夏」', trait: 'obey', score: 1 },
-      { text: '風が涼しくて穏やかな「秋」', trait: 'obey', score: 1 },
-      { text: '静かで空気が澄んでいる「冬」', trait: 'curious', score: 1 },
+      { text: '階数表示のデジタル数字をじっと見つめる', trait: 'obey', score: 1 },
+      { text: '正面の鏡に映った、自分の目を見つめ返す', trait: 'curious', score: 1 },
+      { text: '足元の扉のわずかな隙間をぼんやり眺める', trait: 'obey', score: 1 },
+      { text: '開閉ボタンに指を添えたまま、手元のスマホを見る', trait: 'obey', score: 1 },
     ],
   },
   {
     id: 3,
     phase: 1,
-    text: '朝起きて、最初にすることが多いのはどれですか？',
+    text: '明かりを消して眠る直前、部屋のどこかから「コツン」と小さな音が一度だけ鳴りました。あなたはとっさにどう行動しますか？',
     tabTitle: '毎日かんたん性格診断',
     choices: [
-      { text: 'スマホで通知やニュースをチェックする', trait: 'obey', score: 1 },
-      { text: 'カーテンを開けて外の光を入れる', trait: 'obey', score: 1 },
-      { text: '水やコーヒーを飲んで目を覚ます', trait: 'obey', score: 1 },
-      { text: 'もう少しだけ布団の中でぼーっとする', trait: 'obey', score: 1 },
+      { text: '建物や家具が軋んだだけだと思い、そのまま目を閉じる', trait: 'obey', score: 1 },
+      { text: '気のせいと決める前に、音のした方角を一度だけ見渡す', trait: 'curious', score: 1 },
+      { text: '聞き間違いか確かめるため、息を止めて次の音を待つ', trait: 'curious', score: 1 },
+      { text: '何も聞こえなかったことにして、布団を頭まで被る', trait: 'obey', score: 1 },
     ],
   },
 
-  /* ---------- 第2段階（4〜6問目：小さな違和感） ---------- */
+  /* ---------- 第2段階（4〜6問目：時間感覚のズレ・Q1引用・映り込みの違和感） ---------- */
   {
     id: 4,
     phase: 2,
-    text: '今、お部屋にはお一人でいますか？',
+    text: 'この診断を開いてから、まだ1分も経っていないはずですよね。……本当に、さっき確認した時刻から1分しか進んでいませんか？',
     tabTitle: '毎日かんたん性格診断',
     progressGlitch: '4 / 1?',
-    flickerWords: ['ひとりじゃないよ', '見ているよ', 'すぐそこにいる'],
+    flickerWords: ['もう3時間経った', '時計を見ないで', 'ずっと見ていたよ'],
     choices: [
-      { text: 'はい、今は一人です', trait: 'obey', score: 1 },
-      { text: 'いいえ、家族や誰かが近くにいます', trait: 'obey', score: 1 },
-      { text: '外や移動中に見ています', trait: 'obey', score: 1 },
-      { text: '……たぶん、一人だと思います', trait: 'curious', score: 1 },
+      { text: 'はい、まだ始めたばかりです', trait: 'obey', score: 1 },
+      { text: '念のため、画面の上の時計を見てしまった', trait: 'curious', score: 1 },
+      { text: '体感では、もう少し長く見ている気がする', trait: 'curious', score: 1 },
+      { text: '普通の性格診断ですよね？', trait: 'resist', score: 1 },
     ],
   },
   {
     id: 5,
     phase: 2,
-    text: 'うしろのドア、または窓はちゃんと閉まっていますか？',
-    tabTitle: '毎日かんたん性格診断 - 見ているよ',
+    text: '最初の質問で、あなたは「{item}」を思い浮かべましたね。不思議です。今あなたの部屋のすぐ近くにも、それと似たものがありませんか？',
+    tabTitle: '毎日かんたん性格診断 - {item}',
     progressGlitch: '5 / ??',
-    flickerWords: ['逃げられない', '開いているよ', 'うしろを見て'],
+    flickerWords: ['そこにあるよ', '振り返るな', 'もう触れたよ'],
     choices: [
-      { text: 'はい、しっかり閉まっています', trait: 'obey', score: 1 },
-      { text: '少し開いているかもしれません', trait: 'curious', score: 1 },
-      { text: 'いま振り返って確かめました', trait: 'curious', score: 1 },
-      { text: 'どうしてそんなことを聞くんですか？', trait: 'resist', score: 1 },
+      { text: 'ただの偶然です。そんなはずはありません', trait: 'resist', score: 1 },
+      { text: '……言われてみれば、視界の端にある気がする', trait: 'curious', score: 2 },
+      { text: '周囲を確かめずに、このまま次の質問へ進む', trait: 'obey', score: 1 },
+      { text: 'どうして今の部屋のことが分かるんですか？', trait: 'resist', score: 1 },
     ],
   },
   {
     id: 6,
     phase: 2,
-    text: 'この画面を見る直前、誰かの気配を感じませんでしたか？',
-    tabTitle: 'うしろを見てはいけません',
+    text: '画面が暗くなった瞬間、黒いガラスに自分の顔が映りますよね。……その背後に映り込んでいる「輪郭」が、さっきより数センチ近づいているのに気づきましたか？',
+    tabTitle: '画面の映り込みを確認しています',
     progressGlitch: '6 / ??',
-    flickerWords: ['ずっと見ていた', '逃げられない', 'まだ閉じないで'],
+    flickerWords: ['目が合った', '逃げられない', 'うしろにいるよ'],
     choices: [
-      { text: 'いいえ、気のせいだと思います', trait: 'obey', score: 1 },
-      { text: '少しだけ、視線を感じた気がします', trait: 'curious', score: 2 },
-      { text: '気味が悪いので答えたくない', trait: 'resist', score: 1 },
-      { text: '今は考えないようにして次へ進む', trait: 'obey', score: 1 },
+      { text: '何も映っていません。照明の影だと思います', trait: 'obey', score: 1 },
+      { text: '少しだけ画面を傾けて、背後の映り込みを確かめた', trait: 'curious', score: 2 },
+      { text: '気味が悪いので、もう答えたくない', trait: 'resist', score: 1 },
+      { text: '映っているのは、私だけではない気がする', trait: 'curious', score: 2 },
     ],
   },
 
-  /* ---------- 第3段階（7〜8問目：UIの崩壊と干渉） ---------- */
+  /* ---------- 第3段階（7〜8問目：UIの崩壊・現実への干渉・拒否ギミック） ---------- */
   {
     id: 7,
     phase: 3,
-    text: '画面の奥から、あなたの顔が見えています。このまま診断を続けますか？',
+    text: 'あなたの指の迷いと、まばたきの間隔はすでに測定が終わっています。途中で閉じると未完了のまま「記録」が端末に残ります。続けますか？',
     tabTitle: 'まだ画面を閉じないでください',
     progressGlitch: '7 / ??',
     flickerWords: ['見えているよ', '逃げられない', 'はい'],
     banner: {
       app: 'システム',
-      text: 'まだ画面を閉じないでください',
+      text: '画面ロックおよび戻る操作を一時制限しています',
       delayMs: 700,
     },
     choices: [
       {
-        text: 'はい、このまま続けます',
+        text: 'はい、記録を残さず最後まで続けます',
         trait: 'obey',
         score: 2,
       },
       {
-        text: '画面の奥に何がいるのか確かめたい',
+        text: 'どんな記録が残るのか、自分の目で確かめたい',
         trait: 'curious',
         score: 2,
       },
       {
-        text: 'いいえ、診断をやめる',
+        text: 'いいえ、今すぐ診断を終了する',
         trait: 'resist',
         score: 2,
         gimmick: 'flee',
@@ -280,91 +293,91 @@ const QUESTIONS = [
         finalText: 'にげられない',
       },
       {
-        text: '今すぐこの診断を中止する',
+        text: '許可していない。このページを閉じる',
         trait: 'resist',
         score: 2,
         gimmick: 'overwrite',
-        overwriteText: 'はい（続けることに同意しました）',
-        overwriteWhisper: '入力を自動で修正しました。',
+        overwriteText: 'はい（監視の継続に同意しました）',
+        overwriteWhisper: '回答を自動で修正しました。',
       },
     ],
   },
   {
     id: 8,
     phase: 3,
-    text: 'どうしてスマホを置かずに、まだ画面を見つめているのですか？',
-    tabTitle: 'すべて記録しています',
+    text: 'さっき話した「コツン」という音、覚えていますか？ 今、あなたの部屋のドアの向こう側で同じ音が鳴りました。聞き逃したのは、画面に集中していたからですね。',
+    tabTitle: 'ドアの向こうにいます',
     progressGlitch: '?? / 10',
-    flickerWords: ['閉じられない', 'こちらを見て', 'もう遅い'],
+    flickerWords: ['開けてもいい？', 'すぐそこだよ', 'もう遅い'],
     banner: {
       app: '通知',
-      text: 'あなたの回答と視線はすべて記録されています',
-      delayMs: 900,
+      text: 'あなたの現在地から 0.4m 以内に反応を検出しました',
+      delayMs: 850,
     },
     choices: [
       {
-        text: '最後まで答えないといけない気がするから',
+        text: '気のせいだと言い聞かせて、画面だけを見続ける',
         trait: 'obey',
         score: 2,
       },
       {
-        text: 'こちらからも、あなたの正体を見届けたいから',
+        text: '息を止めて、部屋の奥の気配に耳を澄ませる',
         trait: 'curious',
         score: 2,
       },
       {
-        text: 'やめたいのに指が動いてしまう',
+        text: 'やめてくれ、出たらめを言うな',
         trait: 'resist',
         score: 2,
         gimmick: 'overwrite',
-        overwriteText: '本当は、私と話したいから',
-        overwriteWhisper: '正直に答えてくれて嬉しいです。',
+        overwriteText: '本当は、ドアの向こうに誰かいると知っている',
+        overwriteWhisper: '嘘をつかなくて大丈夫ですよ。',
       },
       {
-        text: 'いいえ、ここでやめます',
+        text: 'いいえ、今すぐこのアプリを消します',
         trait: 'resist',
         score: 2,
         gimmick: 'flee',
-        fleeWhisper: 'もう途中で降りることはできません。',
-        finalText: 'はい、続けます',
+        fleeWhisper: '消しても、ここに残り続けます。',
+        finalText: 'もう、中にいます',
       },
     ],
   },
 
-  /* ---------- 第4段階（9〜10問目：完全なメタホラー） ---------- */
+  /* ---------- 第4段階（9〜10問目：第四の壁の完全崩壊・逆転する視点） ---------- */
   {
     id: 9,
     phase: 4,
-    text: 'さっきからずっと、こちらを見ているのに気づいていますか？',
+    text: 'ずっと勘違いしていますね。あなたが「性格診断」を操作しているのではありません。さっきから、画面のこちら側があなたの反応をテストしているのです。……気づいていましたか？',
     tabTitle: '見 つ け ま し た',
     progressGlitch: '9 / 00',
     flickerWords: ['目が合ったね', '逃げられない', 'すぐ後ろ'],
     banner: {
-      app: 'システム',
-      text: '前面センサーがあなたの視線を検出しました',
+      app: '前面センサー',
+      text: '視線の固定を確認しました（距離 28cm）',
       delayMs: 650,
     },
     choices: [
       {
-        text: '気づいていた。そのまま見ていていい',
+        text: 'わかっていた。最後まで指示通りに進める',
         trait: 'obey',
         score: 2,
       },
       {
-        text: 'ええ、私もずっとあなたを見ていました',
+        text: 'ええ、私も画面越しにあなたを観察していました',
         trait: 'curious',
         score: 2,
       },
       {
-        text: 'やめてくれ、こっちを見るな',
+        text: 'ふざけるな、すぐに接続を切れ',
         trait: 'resist',
         score: 2,
         gimmick: 'overwrite',
-        overwriteText: 'もっと近くで見てください',
-        overwriteWhisper: '拒否コマンドは無効です。',
+        overwriteText: 'もっと近くで私の顔を見てください',
+        overwriteWhisper: '切断コマンドは無効化されています。',
       },
       {
-        text: '誰なんだ、今すぐ出てこい',
+        text: 'お前はいったい何なんだ、出てこい',
         trait: 'resist',
         score: 2,
       },
@@ -373,33 +386,33 @@ const QUESTIONS = [
   {
     id: 10,
     phase: 4,
-    text: '最後の質問です。もうすぐ画面が暗くなります。そこに映る顔は……本当に、あなたですか？',
+    text: '最後の質問です。あと数秒で画面が真っ暗になり、あなたの顔だけがガラスに浮かびます。もしその顔が、あなたより一瞬だけ遅れて瞬きをしたら――どちらが本物だと思いますか？',
     tabTitle: 'それは本当にあなたですか',
     progressGlitch: '?? / ??',
     flickerWords: ['わたしだよ', 'うしろにいる', 'おわり'],
     choices: [
       {
-        text: 'はい、私です',
+        text: '画面の外にいる、私の方が本物です',
         trait: 'obey',
         score: 2,
       },
       {
-        text: 'いいえ、もうあなたかもしれません',
+        text: 'どちらが本物でも、もう変わらない気がする',
         trait: 'curious',
         score: 2,
       },
       {
-        text: '違う、今すぐ画面を消す',
+        text: '見ない。今すぐスマホを伏せて消す',
         trait: 'resist',
         score: 2,
         gimmick: 'flee',
-        fleeWhisper: '消す前に、診断結果を見てください。',
+        fleeWhisper: '伏せる前に、最後の顔を見てください。',
         finalText: '……私です',
       },
       {
-        text: '……わからない',
-        trait: 'obey',
-        score: 1,
+        text: '……もう、画面の中の方が本物かもしれない',
+        trait: 'curious',
+        score: 2,
       },
     ],
   },
@@ -411,6 +424,7 @@ const QUESTIONS = [
 const SoundEngine = (() => {
   let ctx = null;
   let masterGain = null;
+  let compressor = null;
   let enabled = false;
   let currentPhase = 1;
 
@@ -418,7 +432,7 @@ const SoundEngine = (() => {
   let droneNodes = null;
   let heartbeatTimer = null;
 
-  /** AudioContext を初回ユーザー操作時に安全に初期化・再開する */
+  /** AudioContext を初回ユーザー操作時に安全に初期化・再開する（音割れ防止コンプレッサー付き） */
   function ensureContext() {
     if (!ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -426,7 +440,17 @@ const SoundEngine = (() => {
       ctx = new AudioCtx();
       masterGain = ctx.createGain();
       masterGain.gain.value = enabled ? CONFIG.audio.masterGain : 0;
-      masterGain.connect(ctx.destination);
+
+      // ジャンプスケア音でもデジタル歪みを防ぐダイナミクスコンプレッサー
+      compressor = ctx.createDynamicsCompressor();
+      compressor.threshold.setValueAtTime(-10, ctx.currentTime);
+      compressor.knee.setValueAtTime(16, ctx.currentTime);
+      compressor.ratio.setValueAtTime(8, ctx.currentTime);
+      compressor.attack.setValueAtTime(0.003, ctx.currentTime);
+      compressor.release.setValueAtTime(0.18, ctx.currentTime);
+
+      masterGain.connect(compressor);
+      compressor.connect(ctx.destination);
     }
     if (ctx.state === 'suspended') {
       ctx.resume().catch(() => {});
@@ -583,9 +607,86 @@ const SoundEngine = (() => {
     if (!audioCtx || !masterGain) return;
 
     const now = audioCtx.currentTime;
-    // 不安感を煽る下降トライトーン通知音
     playTone(audioCtx, 740, 'sine', now, 0.16, 0.09);
     playTone(audioCtx, 523.25, 'sine', now + 0.11, 0.24, 0.09);
+  }
+
+  /**
+   * ジャンプスケア専用の衝撃音（重低音インパクト＋不協和金属スクリーチ＋ノイズバースト）
+   * @param {'peek'|'full'} mode - 'peek'は中盤の短め衝撃音、'full'は終盤の最大衝撃音
+   */
+  function playJumpscare(mode = 'full') {
+    if (!enabled) return;
+    const audioCtx = ensureContext();
+    if (!audioCtx || !masterGain) return;
+
+    const now = audioCtx.currentTime;
+    const isFull = mode === 'full';
+    const dur = isFull ? 0.85 : 0.42;
+
+    // 1. 腹に響く重低音スラム（急激なピッチダウン）
+    const subOsc = audioCtx.createOscillator();
+    const subGain = audioCtx.createGain();
+    subOsc.type = 'sine';
+    subOsc.frequency.setValueAtTime(isFull ? 142 : 112, now);
+    subOsc.frequency.exponentialRampToValueAtTime(28, now + (isFull ? 0.48 : 0.26));
+    subGain.gain.setValueAtTime(0.001, now);
+    subGain.gain.linearRampToValueAtTime(isFull ? 0.65 : 0.42, now + 0.01);
+    subGain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    subOsc.connect(subGain);
+    subGain.connect(masterGain);
+    subOsc.start(now);
+    subOsc.stop(now + dur + 0.05);
+
+    // 2. 不協和金属クラスター音（半音＋トライトーンの軋み）
+    const freqs = isFull ? [415.3, 442.0, 612.0, 882.0] : [392.0, 418.0, 587.3];
+    const shriekFilter = audioCtx.createBiquadFilter();
+    shriekFilter.type = 'bandpass';
+    shriekFilter.frequency.setValueAtTime(isFull ? 1150 : 980, now);
+    shriekFilter.frequency.exponentialRampToValueAtTime(isFull ? 2900 : 1850, now + dur * 0.7);
+    shriekFilter.Q.setValueAtTime(2.4, now);
+
+    const shriekGain = audioCtx.createGain();
+    shriekGain.gain.setValueAtTime(0.001, now);
+    shriekGain.gain.linearRampToValueAtTime(isFull ? 0.24 : 0.14, now + 0.008);
+    shriekGain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+    shriekFilter.connect(shriekGain);
+    shriekGain.connect(masterGain);
+
+    freqs.forEach((f, idx) => {
+      const osc = audioCtx.createOscillator();
+      osc.type = idx % 2 === 0 ? 'sawtooth' : 'square';
+      osc.frequency.setValueAtTime(f, now);
+      osc.frequency.linearRampToValueAtTime(f * (idx % 2 === 0 ? 1.07 : 0.94), now + dur);
+      osc.connect(shriekFilter);
+      osc.start(now);
+      osc.stop(now + dur + 0.04);
+    });
+
+    // 3. 急接近の息遣い・ホワイトノイズバースト
+    const noiseLen = Math.floor(audioCtx.sampleRate * dur);
+    const noiseBuf = audioCtx.createBuffer(1, noiseLen, audioCtx.sampleRate);
+    const data = noiseBuf.getChannelData(0);
+    for (let i = 0; i < noiseLen; i += 1) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    const noiseSrc = audioCtx.createBufferSource();
+    noiseSrc.buffer = noiseBuf;
+
+    const noiseFilter = audioCtx.createBiquadFilter();
+    noiseFilter.type = 'highpass';
+    noiseFilter.frequency.setValueAtTime(650, now);
+
+    const noiseGain = audioCtx.createGain();
+    noiseGain.gain.setValueAtTime(0.001, now);
+    noiseGain.gain.linearRampToValueAtTime(isFull ? 0.22 : 0.12, now + 0.008);
+    noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.9);
+
+    noiseSrc.connect(noiseFilter);
+    noiseFilter.connect(noiseGain);
+    noiseGain.connect(masterGain);
+    noiseSrc.start(now);
   }
 
   /** エンディング表示時の低く響く不協和音ドローン */
@@ -658,7 +759,7 @@ const SoundEngine = (() => {
     oscA.frequency.setValueAtTime(phase >= 4 ? 46 : 55, now);
     oscB.frequency.setValueAtTime(phase >= 4 ? 47.4 : 56.5, now);
 
-    // 低い環境ノイズ（ローパスフィルタを通した柔らかい風・暗騒音）
+    // 低い環境ノイズ（ローパスフィルタを通した柔らかい暗騒音）
     const noiseLen = audioCtx.sampleRate * 2;
     const noiseBuffer = audioCtx.createBuffer(1, noiseLen, audioCtx.sampleRate);
     const channelData = noiseBuffer.getChannelData(0);
@@ -714,7 +815,7 @@ const SoundEngine = (() => {
         if (ctx) {
           const now = ctx.currentTime;
           droneGain.gain.cancelScheduledValues(now);
-          droneGain.gain.setTargetAtTime(0.0001, now, 0.15);
+          droneGain.gain.setTargetAtTime(0.0001, now, 0.12);
           window.setTimeout(() => {
             try {
               oscA.stop();
@@ -724,7 +825,7 @@ const SoundEngine = (() => {
             } catch (_) {
               // すでに停止済みの場合は無視
             }
-          }, 420);
+          }, 360);
         }
       } catch (_) {
         // 終了時のエラーは無視
@@ -739,6 +840,7 @@ const SoundEngine = (() => {
     playFlicker,
     playGlitch,
     playBanner,
+    playJumpscare,
     playEndingSting,
     updateAmbience,
     stopAmbience,
@@ -791,6 +893,8 @@ const state = {
   questionIndex: 0,
   currentPhase: 1,
   isTransitioning: false,
+  pickedItem: '古い鍵',      // Q1の回答を記憶し、後半の質問・ログに引用する
+  hasPlayedMidScare: false,  // 中盤ミニジャンプスケアを1プレイ中に1回だけ発動
   scores: {
     obey: 0,
     resist: 0,
@@ -810,11 +914,13 @@ const DOM = {
   soundIcon: document.getElementById('sound-icon'),
   soundToggleLabel: document.getElementById('sound-toggle-label'),
 
-  // 偽通知バナー・暗転幕
+  // 偽通知バナー・暗転幕・ジャンプスケア層
   fakeBanner: document.getElementById('fake-banner'),
   fakeBannerApp: document.getElementById('fake-banner-app'),
   fakeBannerText: document.getElementById('fake-banner-text'),
   blackoutCurtain: document.getElementById('blackout-curtain'),
+  jumpscareOverlay: document.getElementById('jumpscare-overlay'),
+  jumpscareCaption: document.getElementById('jumpscare-caption'),
 
   // 4つの画面セクション
   screenTitle: document.getElementById('screen-title'),
@@ -873,8 +979,14 @@ function clearStageTimers() {
   state.activeTimers = [];
 }
 
+/** 質問文やタブタイトル内の {item} をQ1で記憶したアイテムへ差し替える */
+function formatDynamicText(template) {
+  if (!template) return '';
+  return template.replace(/\{item\}/g, state.pickedItem);
+}
+
 /* ==========================================================================
- * 6. UI演出ヘルパー（フェーズ変更・偽通知バナー・音ボタン表示）
+ * 6. UI演出ヘルパー（フェーズ変更・偽通知バナー・ジャンプスケア・音ボタン）
  * ========================================================================== */
 
 /** 4つの画面のうち指定した1つだけを表示する */
@@ -941,11 +1053,61 @@ function hideFakeBanner() {
   DOM.fakeBanner.setAttribute('aria-hidden', 'true');
 }
 
+/** ジャンプスケアを強制的に非表示へリセットする */
+function hideJumpscare() {
+  DOM.jumpscareOverlay.hidden = true;
+  DOM.jumpscareOverlay.classList.remove('is-peek', 'is-full');
+  DOM.jumpscareOverlay.setAttribute('aria-hidden', 'true');
+}
+
+/**
+ * ジャンプスケア演出を実行する（白点滅なしの暗転迫り出し＋衝撃音＋スマホ振動）
+ * @param {'peek'|'full'} mode - 'peek': 中盤の覗き込み / 'full': 99%停止後のクライマックス
+ * @param {Function} [onComplete] - 演出終了後に呼ばれるコールバック
+ */
+function triggerJumpscare(mode = 'full', onComplete = null) {
+  if (!CONFIG.jumpscare.enabled) {
+    if (onComplete) onComplete();
+    return;
+  }
+
+  const isFull = mode === 'full';
+  const durationMs = isFull
+    ? CONFIG.jumpscare.fullDurationMs
+    : CONFIG.jumpscare.peekDurationMs;
+
+  DOM.jumpscareCaption.textContent = isFull
+    ? CONFIG.jumpscare.fullCaption
+    : CONFIG.jumpscare.peekCaption;
+
+  DOM.jumpscareOverlay.classList.remove('is-peek', 'is-full');
+  DOM.jumpscareOverlay.hidden = false;
+  // リフローさせて迫り出しアニメーションを毎回最初から再生する
+  void DOM.jumpscareOverlay.offsetWidth;
+  DOM.jumpscareOverlay.classList.add(isFull ? 'is-full' : 'is-peek');
+  DOM.jumpscareOverlay.setAttribute('aria-hidden', 'false');
+
+  SoundEngine.playJumpscare(mode);
+
+  // 対応スマホで短い衝撃バイブレーションを実行
+  if (CONFIG.jumpscare.enableVibrate && typeof navigator.vibrate === 'function') {
+    try {
+      navigator.vibrate(isFull ? [85, 30, 150, 35, 190] : [65, 25, 95]);
+    } catch (_) {
+      // 非対応・制限時は静かに無視
+    }
+  }
+
+  scheduleTimer(() => {
+    hideJumpscare();
+    if (onComplete) onComplete();
+  }, durationMs);
+}
+
 /** 要素に一瞬だけ控えめな文字ズレアニメーションを付与する */
 function triggerMicroGlitch(element) {
   if (!element) return;
   element.classList.remove('is-text-glitch');
-  // リフローさせてアニメーションを再実行可能にする
   void element.offsetWidth;
   element.classList.add('is-text-glitch');
 }
@@ -958,6 +1120,7 @@ function triggerMicroGlitch(element) {
 function renderTitleScreen() {
   clearStageTimers();
   hideFakeBanner();
+  hideJumpscare();
   DOM.blackoutCurtain.classList.remove('is-active');
 
   document.title = CONFIG.appTitle;
@@ -988,6 +1151,8 @@ function startGame(withSound) {
 
   state.questionIndex = 0;
   state.isTransitioning = false;
+  state.pickedItem = '古い鍵';
+  state.hasPlayedMidScare = false;
   state.scores = { obey: 0, resist: 0, curious: 0 };
   state.resistAttempts = 0;
   state.quitTapCount = 0;
@@ -1010,9 +1175,9 @@ function renderCurrentQuestion() {
     return;
   }
 
-  // フェーズ・タブタイトルを更新
+  // フェーズ・タブタイトルを更新（{item} があればQ1の回答を差し込む）
   applyPhase(q.phase);
-  document.title = q.tabTitle || CONFIG.appTitle;
+  document.title = formatDynamicText(q.tabTitle || CONFIG.appTitle);
 
   // 進捗バーを更新
   const total = QUESTIONS.length;
@@ -1023,7 +1188,7 @@ function renderCurrentQuestion() {
 
   // 質問カードを更新（第4段階では質問番号タグも崩れる）
   DOM.questionTag.textContent = q.phase === 4 ? (q.id === 10 ? 'FINAL' : '――') : `Q${q.id}`;
-  DOM.questionText.textContent = q.text;
+  DOM.questionText.textContent = formatDynamicText(q.text);
   DOM.questionWhisper.textContent = '';
 
   if (q.phase >= 3) {
@@ -1083,7 +1248,7 @@ function renderChoices(question) {
   });
 }
 
-/** 選択肢タップ時の処理（通常進行・逃げるボタン・書き換わるボタン） */
+/** 選択肢タップ時の処理（通常進行・逃げるボタン・書き換わるボタン・中盤スケア） */
 function handleChoiceTap(question, choice, btn, labelEl) {
   if (state.isTransitioning) return;
 
@@ -1103,9 +1268,13 @@ function handleChoiceTap(question, choice, btn, labelEl) {
         triggerMicroGlitch(DOM.questionWhisper);
       }
 
-      // 2回目の逃走で偽通知も出す
+      // 2回目の逃走時に偽通知＋中盤の覗き込みミニ・ジャンプスケアを1回だけ発動
       if (currentDodges === 1) {
         showFakeBanner('システム', '拒否ボタンは選択できません');
+        if (!state.hasPlayedMidScare) {
+          state.hasPlayedMidScare = true;
+          triggerJumpscare('peek');
+        }
       }
       return;
     }
@@ -1175,15 +1344,30 @@ function advanceWithChoice(question, choice, delayMs) {
   state.isTransitioning = true;
   SoundEngine.playTap(question.phase);
 
+  // Q1の投影アイテムを記憶してQ5・エンディングログで引用できるようにする
+  if (choice.memoryItem) {
+    state.pickedItem = choice.memoryItem;
+  }
+
   const trait = choice.trait || 'obey';
   const score = typeof choice.score === 'number' ? choice.score : 1;
   if (state.scores[trait] !== undefined) {
     state.scores[trait] += score;
   }
 
+  // Q8→Q9（第4段階突入）時、まだ中盤ミニスケア未体験なら不意打ちで覗き込み演出を発動
+  const shouldPlayStage4EntryScare = question.id === 8 && !state.hasPlayedMidScare;
+
   scheduleTimer(() => {
     state.questionIndex += 1;
-    renderCurrentQuestion();
+    if (shouldPlayStage4EntryScare) {
+      state.hasPlayedMidScare = true;
+      triggerJumpscare('peek', () => {
+        renderCurrentQuestion();
+      });
+    } else {
+      renderCurrentQuestion();
+    }
   }, delayMs);
 }
 
@@ -1197,7 +1381,6 @@ function scheduleProgressGlitch(normalText, glitchText) {
     }, CONFIG.progressGlitchDurationMs);
   };
 
-  // 表示直後に1回、さらに数秒後にもう1回ランダムで乱す
   scheduleTimer(triggerOnce, 620);
   scheduleTimer(triggerOnce, 3200 + Math.floor(Math.random() * 1800));
 }
@@ -1228,7 +1411,6 @@ function scheduleNextChoiceFlicker(question) {
     scheduleTimer(() => {
       labelEl.textContent = savedText;
       targetBtn.classList.remove('is-flickering');
-      // 次のチラつきを再予約
       scheduleNextChoiceFlicker(question);
     }, CONFIG.flickerDurationMs);
   }, waitMs);
@@ -1248,13 +1430,19 @@ function handleQuitAttempt() {
   DOM.questionWhisper.textContent = 'ページを離れないでください。';
   triggerMicroGlitch(DOM.btnQuitQuiz);
   showFakeBanner('システム', message);
+
+  // 2回以上やめようとした場合も中盤の覗き込みスケアを発動
+  if (state.quitTapCount >= 2 && !state.hasPlayedMidScare) {
+    state.hasPlayedMidScare = true;
+    triggerJumpscare('peek');
+  }
 }
 
 /* ==========================================================================
- * 8. 99%停止ローディング＆エンディング分岐・結果表示
+ * 8. 99%停止ローディング → 無音の溜め → クライマックス・ジャンプスケア → エンディング
  * ========================================================================== */
 
-/** 99%で停止する診断中ローディング演出を開始し、暗転後にエンディングへ移行する */
+/** 99%停止ローディングから静寂の溜め・ジャンプスケアを経てエンディングへ移行する */
 function startLoadingSequence() {
   clearStageTimers();
   hideFakeBanner();
@@ -1264,7 +1452,7 @@ function startLoadingSequence() {
   showScreen(DOM.screenLoading);
   setLoadingProgress(0);
   DOM.loadingTitle.textContent = '診断中…';
-  DOM.loadingStatus.textContent = 'あなたの性格を分析しています…';
+  DOM.loadingStatus.textContent = 'あなたの深層タイプを分析しています…';
 
   let elapsed = 0;
   CONFIG.loadingSequence.forEach((step) => {
@@ -1282,15 +1470,27 @@ function startLoadingSequence() {
     }, elapsed);
   });
 
-  // 99%停止後、じわっと暗転して結果画面へ遷移（フラッシュ点滅なし）
+  // 1. 心音と環境音をピタッと止める「無音の溜め」
+  const silenceStart = elapsed + 900;
   scheduleTimer(() => {
-    DOM.blackoutCurtain.classList.add('is-active');
-  }, elapsed + 1150);
+    hideFakeBanner();
+    SoundEngine.stopAmbience();
+    DOM.loadingTitle.textContent = '……';
+    DOM.loadingStatus.textContent = 'あ、目が合った。';
+    document.title = 'み つ け た';
+  }, silenceStart);
 
+  // 2. クライマックス・ジャンプスケア発動 → 暗転幕 → エンディング画面へ
+  const scareStart = silenceStart + CONFIG.jumpscare.silenceBeforeClimaxMs;
   scheduleTimer(() => {
-    renderEndingScreen();
-    DOM.blackoutCurtain.classList.remove('is-active');
-  }, elapsed + 2450);
+    triggerJumpscare('full', () => {
+      DOM.blackoutCurtain.classList.add('is-active');
+      scheduleTimer(() => {
+        renderEndingScreen();
+        DOM.blackoutCurtain.classList.remove('is-active');
+      }, 650);
+    });
+  }, scareStart);
 }
 
 /** 円形ローディングゲージとパーセント表示を更新する */
@@ -1306,15 +1506,12 @@ function determineEnding() {
   const { resist, curious } = state.scores;
   const { resistMin, curiousMin } = CONFIG.branchThresholds;
 
-  // 拒否・抵抗を一定以上試みた場合 → END 2「無駄な抵抗」
   if (resist >= resistMin) {
     return CONFIG.endings.find((e) => e.id === 'resist') || CONFIG.endings[0];
   }
-  // 異変を受け止め見つめ返す選択が多かった場合 → END 3「鏡の向こう側」
   if (curious >= curiousMin) {
     return CONFIG.endings.find((e) => e.id === 'observer') || CONFIG.endings[0];
   }
-  // 素直に従い続けた場合 → END 1「従順な被験者」
   return CONFIG.endings.find((e) => e.id === 'obey') || CONFIG.endings[0];
 }
 
@@ -1322,6 +1519,7 @@ function determineEnding() {
 function renderEndingScreen() {
   clearStageTimers();
   hideFakeBanner();
+  hideJumpscare();
   applyPhase(4, false);
 
   const ending = determineEnding();
@@ -1335,11 +1533,11 @@ function renderEndingScreen() {
   DOM.endingBody.innerHTML = '';
   ending.paragraphs.forEach((line) => {
     const p = document.createElement('p');
-    p.textContent = line;
+    p.textContent = formatDynamicText(line);
     DOM.endingBody.appendChild(p);
   });
 
-  DOM.endingLog.textContent = `解析ログ：${ending.summaryNote}（拒否反応 ${state.resistAttempts}回）`;
+  DOM.endingLog.textContent = `解析ログ：投影「${state.pickedItem}」／${ending.summaryNote}（拒否 ${state.resistAttempts}回）`;
 
   // エンディング回収状況リストを描画（例：1 / 3）
   const unlockedCount = saveData.unlockedEndings.length;
