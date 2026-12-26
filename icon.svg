@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="毎日かんたん性格診断アイコン">
+  <!-- 背景の爽やかな水色グラデーション -->
+  <defs>
+    <linearGradient id="skyBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#67d2ff" />
+      <stop offset="100%" stop-color="#1da1f2" />
+    </linearGradient>
+    <linearGradient id="badgeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4ade80" />
+      <stop offset="100%" stop-color="#16a34a" />
+    </linearGradient>
+  </defs>
+
+  <!-- 角丸のベース背景 -->
+  <rect width="512" height="512" rx="112" fill="url(#skyBg)" />
+
+  <!-- やわらかな光のリング装飾 -->
+  <circle cx="256" cy="256" r="184" fill="#ffffff" fill-opacity="0.16" />
+
+  <!-- 中央の白いスマイルバッジ -->
+  <circle cx="256" cy="256" r="146" fill="#ffffff" />
+
+  <!-- 明るい笑顔の目と口 -->
+  <circle cx="206" cy="232" r="18" fill="#1e88c8" />
+  <circle cx="306" cy="232" r="18" fill="#1e88c8" />
+  <circle cx="176" cy="264" r="16" fill="#ffd1dc" fill-opacity="0.75" />
+  <circle cx="336" cy="264" r="16" fill="#ffd1dc" fill-opacity="0.75" />
+  <path
+    d="M 196 278 Q 256 334 316 278"
+    fill="none"
+    stroke="#1e88c8"
+    stroke-width="20"
+    stroke-linecap="round"
+  />
+
+  <!-- 右下のチェックマークバッジ（性格診断らしさの演出） -->
+  <circle cx="378" cy="374" r="68" fill="#ffffff" />
+  <circle cx="378" cy="374" r="56" fill="url(#badgeGrad)" />
+  <path
+    d="M 350 374 L 370 394 L 408 352"
+    fill="none"
+    stroke="#ffffff"
+    stroke-width="18"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>
