@@ -1,0 +1,1064 @@
+/* ==========================================================================
+ * 毎日かんたん性格診断 - スタイルシート
+ * --------------------------------------------------------------------------
+ * 先頭の :root 変数を調整するだけで、通常時・崩壊時の色合いや
+ * ノイズ強度・揺れの速さ・グリッチのズレ幅を簡単に微調整できます。
+ * 光過敏への配慮として、画面全体の激しい白黒点滅は一切使用していません。
+ * ========================================================================== */
+
+:root {
+  /* ===== 1. 通常時（第1段階：白と水色の爽やかなデザイン） ===== */
+  --normal-bg-top: #eef8ff;
+  --normal-bg-bottom: #d9f0ff;
+  --normal-surface: #ffffff;
+  --normal-surface-sub: #f3f9fe;
+  --normal-border: #cde6f8;
+  --normal-text: #1c3144;
+  --normal-text-muted: #5b748b;
+  --normal-accent: #1ea4ee;
+  --normal-accent-strong: #0d8ad4;
+  --normal-accent-soft: #e0f3ff;
+  --normal-shadow: 0 12px 30px rgba(24, 114, 173, 0.12);
+
+  /* ===== 2. 違和感〜崩壊時（第2〜第4段階）の色 ===== */
+  --phase2-bg-top: #e8f1f6;
+  --phase2-bg-bottom: #d7e3ea;
+  --phase2-surface: #fbfdfe;
+  --phase2-accent: #2c8fb9;
+
+  --phase3-bg-top: #1c2229;
+  --phase3-bg-bottom: #111418;
+  --phase3-surface: #1b2027;
+  --phase3-surface-sub: #232932;
+  --phase3-border: #363f4b;
+  --phase3-text: #d7dce2;
+  --phase3-text-muted: #8a95a3;
+  --phase3-accent: #9b353c;
+  --phase3-accent-soft: rgba(155, 53, 60, 0.2);
+
+  --phase4-bg-top: #0b0c0f;
+  --phase4-bg-bottom: #050608;
+  --phase4-surface: #101217;
+  --phase4-surface-sub: #171a22;
+  --phase4-border: #2a2f3a;
+  --phase4-text: #e3e5e8;
+  --phase4-text-muted: #8c919b;
+  --phase4-accent: #b82936;
+  --phase4-accent-soft: rgba(184, 41, 54, 0.22);
+
+  /* ===== 3. ホラー演出の強度・速度（ここを変えると演出の強さを調整可能） ===== */
+  --noise-opacity: 0;             /* 画面ノイズの不透明度（0〜0.2推奨） */
+  --scanline-opacity: 0;          /* 走査線の不透明度 */
+  --vignette-strength: 0;         /* 画面周囲の暗がり強度 */
+  --shake-speed: 6s;              /* 微細な揺れの周期（短いほど速い） */
+  --shake-distance: 0px;          /* 揺れの振幅 */
+  --glitch-offset: 0px;           /* 文字の色ズレ幅（px） */
+  --glitch-color-a: rgba(210, 42, 62, 0.72);
+  --glitch-color-b: rgba(56, 178, 196, 0.58);
+  --phase-transition: 1.4s ease;  /* 段階移行時のじわじわした変色速度 */
+
+  /* ===== 4. 現在適用される動的テーマトークン（初期は第1段階） ===== */
+  --bg-top: var(--normal-bg-top);
+  --bg-bottom: var(--normal-bg-bottom);
+  --surface: var(--normal-surface);
+  --surface-sub: var(--normal-surface-sub);
+  --border-color: var(--normal-border);
+  --text-main: var(--normal-text);
+  --text-muted: var(--normal-text-muted);
+  --accent: var(--normal-accent);
+  --accent-strong: var(--normal-accent-strong);
+  --accent-soft: var(--normal-accent-soft);
+  --card-shadow: var(--normal-shadow);
+
+  /* ===== 5. タイポグラフィ・共通角丸 ===== */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans",
+    "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius-lg: 22px;
+  --radius-md: 15px;
+  --radius-pill: 999px;
+}
+
+/* ==========================================================================
+ * 崩壊フェーズ別の上書き変数（body クラスで段階的に変化）
+ * ========================================================================== */
+
+/* 第2段階（4〜6問目）：ほんのわずかに彩度が落ち、かすかなノイズと暗影が出る */
+body.phase-2 {
+  --bg-top: var(--phase2-bg-top);
+  --bg-bottom: var(--phase2-bg-bottom);
+  --surface: var(--phase2-surface);
+  --accent: var(--phase2-accent);
+  --noise-opacity: 0.025;
+  --vignette-strength: 0.14;
+  --glitch-offset: 0.5px;
+}
+
+/* 第3段階（7〜8問目）：暗く濁った背景、ノイズ・走査線・文字ズレ・微揺れが発生 */
+body.phase-3 {
+  --bg-top: var(--phase3-bg-top);
+  --bg-bottom: var(--phase3-bg-bottom);
+  --surface: var(--phase3-surface);
+  --surface-sub: var(--phase3-surface-sub);
+  --border-color: var(--phase3-border);
+  --text-main: var(--phase3-text);
+  --text-muted: var(--phase3-text-muted);
+  --accent: var(--phase3-accent);
+  --accent-strong: #b83f47;
+  --accent-soft: var(--phase3-accent-soft);
+  --card-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  --noise-opacity: 0.085;
+  --scanline-opacity: 0.22;
+  --vignette-strength: 0.52;
+  --shake-speed: 3.4s;
+  --shake-distance: 1.2px;
+  --glitch-offset: 1.5px;
+}
+
+/* 第4段階（9〜10問目〜ローディング〜結果）：完全な暗闇と強いメタホラー演出 */
+body.phase-4 {
+  --bg-top: var(--phase4-bg-top);
+  --bg-bottom: var(--phase4-bg-bottom);
+  --surface: var(--phase4-surface);
+  --surface-sub: var(--phase4-surface-sub);
+  --border-color: var(--phase4-border);
+  --text-main: var(--phase4-text);
+  --text-muted: var(--phase4-text-muted);
+  --accent: var(--phase4-accent);
+  --accent-strong: #d43544;
+  --accent-soft: var(--phase4-accent-soft);
+  --card-shadow: 0 18px 42px rgba(0, 0, 0, 0.72);
+  --noise-opacity: 0.13;
+  --scanline-opacity: 0.34;
+  --vignette-strength: 0.78;
+  --shake-speed: 2.2s;
+  --shake-distance: 1.8px;
+  --glitch-offset: 2.2px;
+}
+
+/* ==========================================================================
+ * ベースリセット＆スマホ誤操作防止設定
+ * ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  color: var(--text-main);
+  background-color: var(--bg-bottom);
+  background-image: linear-gradient(170deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+  transition:
+    background-color var(--phase-transition),
+    color 0.9s ease;
+  /* スマホでの誤拡大・テキスト選択・長押しメニューを防止 */
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: none;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ==========================================================================
+ * 演出用オーバーレイ層（ノイズ・走査線・周囲暗影・暗転幕）
+ * ========================================================================== */
+.overlay-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+}
+
+/* 微細フィルムグレインノイズ（外部画像を使わずインラインSVGデータURIで生成） */
+.noise-layer {
+  opacity: var(--noise-opacity);
+  transition: opacity 1.4s ease;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.95'/%3E%3C/svg%3E");
+  background-size: 140px 140px;
+  animation: subtle-grain-shift 0.45s steps(3) infinite;
+}
+
+/* 薄い走査線（第3〜4段階でじんわり表示） */
+.scanline-layer {
+  opacity: var(--scanline-opacity);
+  transition: opacity 1.5s ease;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.24) 3px,
+    rgba(0, 0, 0, 0) 4px
+  );
+}
+
+/* 画面端の閉塞感を生むビネット暗影 */
+.vignette-layer {
+  opacity: var(--vignette-strength);
+  transition: opacity 1.6s ease;
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(0, 0, 0, 0) 36%,
+    rgba(0, 0, 0, 0.85) 100%
+  );
+}
+
+/* 99%停止後にエンディングへ移行する際のゆっくりした暗転幕 */
+.blackout-layer {
+  z-index: 60;
+  background-color: #030305;
+  opacity: 0;
+  transition: opacity 1.3s ease;
+}
+
+.blackout-layer.is-active {
+  opacity: 1;
+}
+
+/* ==========================================================================
+ * スマホ通知風の偽バナー（第3・第4段階で上部からスライドイン）
+ * ========================================================================== */
+.fake-banner {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  left: 50%;
+  width: min(calc(100% - 24px), 420px);
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 14px;
+  border-radius: 16px;
+  background: rgba(20, 23, 30, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f1f3f6;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transform: translate(-50%, -150%);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.35s ease;
+}
+
+.fake-banner.is-visible {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.fake-banner-icon {
+  flex: 0 0 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: rgba(184, 41, 54, 0.24);
+  color: #f26b76;
+}
+
+.fake-banner-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.fake-banner-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.72rem;
+  color: #a6b0bd;
+  margin-bottom: 2px;
+}
+
+.fake-banner-app {
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.fake-banner-text {
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #f5f7fa;
+  word-break: break-word;
+}
+
+/* ==========================================================================
+ * アプリ全体レイアウト（iPhone縦画面にスクロールなしでフィット）
+ * ========================================================================== */
+.app-shell {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 480px;
+  height: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding-top: max(10px, env(safe-area-inset-top));
+  padding-right: max(16px, env(safe-area-inset-right));
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  padding-left: max(16px, env(safe-area-inset-left));
+}
+
+/* 上部ヘッダー */
+.top-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 42px;
+  margin-bottom: 6px;
+}
+
+.top-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.top-brand-icon {
+  border-radius: 7px;
+  flex-shrink: 0;
+  transition: filter 1.2s ease, opacity 1.2s ease;
+}
+
+body.phase-3 .top-brand-icon {
+  filter: saturate(0.25) brightness(0.72);
+}
+
+body.phase-4 .top-brand-icon {
+  filter: grayscale(1) contrast(1.4) brightness(0.45);
+}
+
+.top-brand-text {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.8s ease;
+}
+
+/* 常時操作可能な右上「音 ON / OFF」ボタン */
+.sound-toggle-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  font-size: 0.78rem;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease,
+    transform 0.12s ease;
+}
+
+.sound-toggle-btn:active {
+  transform: scale(0.95);
+}
+
+.sound-toggle-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.sound-icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* メインステージ */
+.main-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.screen {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* ==========================================================================
+ * 1. タイトル画面（明るく親しみやすい性格診断の見た目）
+ * ========================================================================== */
+.title-card {
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--card-shadow);
+  padding: clamp(22px, 4.5vh, 34px) clamp(18px, 5vw, 26px);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 2.2vh, 18px);
+}
+
+.title-emblem {
+  width: 82px;
+  height: 82px;
+  border-radius: 22px;
+  padding: 3px;
+  background: var(--accent-soft);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 20px rgba(30, 164, 238, 0.18);
+}
+
+.title-emblem img {
+  width: 76px;
+  height: 76px;
+  border-radius: 18px;
+  display: block;
+}
+
+.title-heading {
+  font-size: clamp(1.38rem, 6vw, 1.68rem);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+  color: var(--text-main);
+}
+
+.title-subtitle {
+  font-size: clamp(0.9rem, 3.6vw, 0.98rem);
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.title-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.meta-chip {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sub);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+}
+
+.title-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.primary-btn,
+.secondary-btn {
+  width: 100%;
+  min-height: 50px;
+  border-radius: var(--radius-md);
+  font-size: 0.98rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  transition: transform 0.14s ease, filter 0.2s ease, background-color 0.2s ease;
+}
+
+.primary-btn {
+  background: linear-gradient(180deg, #32b5f7 0%, #1594df 100%);
+  color: #ffffff;
+  box-shadow: 0 8px 18px rgba(21, 148, 223, 0.28);
+}
+
+.primary-btn:active,
+.secondary-btn:active {
+  transform: scale(0.975);
+}
+
+.secondary-btn {
+  background: var(--surface-sub);
+  color: var(--text-main);
+  border: 1.5px solid var(--border-color);
+}
+
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+.title-note {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.title-collection {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sub);
+  border: 1px solid var(--border-color);
+}
+
+/* ==========================================================================
+ * 2. 質問画面（進捗バー・質問カード・選択肢4つ）
+ * ========================================================================== */
+.screen-quiz {
+  justify-content: space-between;
+  gap: clamp(10px, 2vh, 16px);
+  padding-top: 4px;
+  padding-bottom: 2px;
+}
+
+/* 進捗バー */
+.progress-block {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.progress-counter {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  color: var(--accent-strong);
+  transition: color 0.8s ease;
+}
+
+.progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(125, 165, 195, 0.24);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 10%;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  transition:
+    width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 1s ease;
+}
+
+/* 質問文カード */
+.question-card {
+  flex: 0 1 auto;
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--card-shadow);
+  padding: clamp(16px, 2.8vh, 24px) clamp(16px, 4.5vw, 22px);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  transition:
+    background-color var(--phase-transition),
+    border-color var(--phase-transition),
+    box-shadow var(--phase-transition);
+}
+
+.question-tag {
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  transition: background-color 0.8s ease, color 0.8s ease;
+}
+
+.question-text {
+  font-size: clamp(1.04rem, 4.4vw, 1.24rem);
+  font-weight: 800;
+  line-height: 1.52;
+  color: var(--text-main);
+  letter-spacing: 0.01em;
+}
+
+.question-whisper {
+  min-height: 1.2em;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--accent-strong);
+  opacity: 0.9;
+}
+
+/* 選択肢リスト */
+.choices-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(8px, 1.6vh, 12px);
+}
+
+.choice-btn {
+  position: relative;
+  width: 100%;
+  min-height: clamp(50px, 7.6vh, 60px);
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1.5px solid var(--border-color);
+  box-shadow: 0 4px 12px rgba(17, 56, 86, 0.06);
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-align: left;
+  font-size: clamp(0.9rem, 3.8vw, 0.98rem);
+  font-weight: 700;
+  line-height: 1.38;
+  color: var(--text-main);
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease,
+    box-shadow 0.25s ease;
+}
+
+.choice-btn:active {
+  transform: scale(0.985);
+}
+
+.choice-badge {
+  flex: 0 0 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  transition: background-color 0.6s ease, color 0.6s ease;
+}
+
+.choice-label {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 第2段階：0.15秒だけ不穏な言葉へチラつく時の強調 */
+.choice-btn.is-flickering {
+  border-color: rgba(168, 42, 54, 0.55);
+  color: #8f1d28;
+}
+
+body.phase-3 .choice-btn.is-flickering,
+body.phase-4 .choice-btn.is-flickering {
+  color: #e66773;
+  border-color: rgba(210, 56, 72, 0.75);
+}
+
+/* 第3段階：書き換えられた拒否ボタン */
+.choice-btn.is-overwritten {
+  background: rgba(120, 22, 32, 0.26);
+  border-color: rgba(196, 54, 68, 0.72);
+  color: #f3c4c9;
+}
+
+.choice-btn.is-overwritten .choice-badge {
+  background: rgba(196, 54, 68, 0.35);
+  color: #ff9ca6;
+}
+
+/* 第3段階：逃げるボタンが移動した際の前景優先 */
+.choice-btn.is-fleeing {
+  z-index: 15;
+  border-color: rgba(184, 41, 54, 0.65);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+/* 画面下部の「診断をやめる」ボタン領域 */
+.quiz-footer {
+  flex: 0 0 auto;
+  min-height: 28px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.quit-link-btn {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 4px 10px;
+  transition: color 0.3s ease, opacity 0.4s ease;
+}
+
+.quit-link-btn.is-denied {
+  color: #b84a54;
+  text-decoration: line-through;
+  opacity: 0.68;
+}
+
+/* ==========================================================================
+ * 3. 診断中ローディング画面（99%で停止する演出）
+ * ========================================================================== */
+.loading-card {
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--card-shadow);
+  padding: 34px 22px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.loading-ring-wrap {
+  position: relative;
+  width: 124px;
+  height: 124px;
+  display: grid;
+  place-items: center;
+}
+
+.loading-ring {
+  transform: rotate(-90deg);
+}
+
+.loading-ring-bg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 8;
+}
+
+.loading-ring-fg {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 314.16;
+  stroke-dashoffset: 314.16;
+  transition: stroke-dashoffset 0.25s linear, stroke 0.8s ease;
+}
+
+.loading-percent {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.loading-title {
+  font-size: 1.24rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.loading-status {
+  min-height: 2.8em;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+ * 4. エンディング画面（メタホラー診断結果・回収状況・リスタート）
+ * ========================================================================== */
+.ending-card {
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--card-shadow);
+  padding: clamp(16px, 2.8vh, 24px) clamp(16px, 4.5vw, 22px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.8vh, 14px);
+}
+
+.ending-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 10px;
+}
+
+.ending-code {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: #cf4a57;
+}
+
+.ending-type {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.ending-title {
+  font-size: clamp(1.22rem, 5.2vw, 1.45rem);
+  font-weight: 800;
+  line-height: 1.3;
+  color: #f2f3f5;
+}
+
+.ending-body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: clamp(0.84rem, 3.5vw, 0.92rem);
+  line-height: 1.58;
+  color: #cfd4dc;
+}
+
+.ending-log {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  color: #a9525b;
+  background: rgba(184, 41, 54, 0.1);
+  border: 1px solid rgba(184, 41, 54, 0.28);
+  border-radius: 10px;
+  padding: 7px 10px;
+}
+
+/* エンディング回収状況ボックス */
+.collection-box {
+  background: var(--surface-sub);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.collection-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.collection-count {
+  font-family: var(--font-mono);
+  color: #e4e7ec;
+}
+
+.collection-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.collection-item {
+  font-size: 0.78rem;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #7c838f;
+}
+
+.collection-item.is-unlocked {
+  color: #dfe3ea;
+}
+
+.collection-item.is-current {
+  color: #f38c96;
+  font-weight: 700;
+}
+
+.restart-btn {
+  width: 100%;
+  min-height: 48px;
+  border-radius: var(--radius-md);
+  background: #1d222b;
+  border: 1px solid #3c4452;
+  color: #f0f2f5;
+  font-size: 0.92rem;
+  font-weight: 800;
+  padding: 11px 16px;
+  transition: background-color 0.2s ease, transform 0.14s ease, border-color 0.2s ease;
+}
+
+.restart-btn:active {
+  transform: scale(0.98);
+  background: #272d38;
+}
+
+/* ==========================================================================
+ * 第3・第4段階のグリッチ＆微細な揺れアニメーション（点滅なし・安全設計）
+ * ========================================================================== */
+body.phase-3 .question-text,
+body.phase-4 .question-text,
+body.phase-4 .ending-title,
+body.phase-4 .loading-percent {
+  text-shadow:
+    calc(var(--glitch-offset) * -1) 0 var(--glitch-color-a),
+    var(--glitch-offset) 0 var(--glitch-color-b);
+}
+
+body.phase-3 .question-card,
+body.phase-4 .question-card {
+  animation: uneasy-drift var(--shake-speed) ease-in-out infinite;
+}
+
+body.phase-4 .loading-card {
+  animation: uneasy-drift var(--shake-speed) ease-in-out infinite;
+}
+
+/* 一瞬だけ文字が横にズレる控えめなグリッチ（JSから一時的にクラス付与） */
+.is-text-glitch {
+  animation: text-micro-glitch 0.24s steps(2) 1;
+}
+
+@keyframes subtle-grain-shift {
+  0% {
+    background-position: 0 0;
+  }
+  33% {
+    background-position: 32px -18px;
+  }
+  66% {
+    background-position: -24px 26px;
+  }
+  100% {
+    background-position: 14px 12px;
+  }
+}
+
+@keyframes uneasy-drift {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(calc(var(--shake-distance) * -1), calc(var(--shake-distance) * 0.5));
+  }
+  50% {
+    transform: translate(var(--shake-distance), calc(var(--shake-distance) * -0.5));
+  }
+  75% {
+    transform: translate(calc(var(--shake-distance) * -0.6), calc(var(--shake-distance) * -0.6));
+  }
+}
+
+@keyframes text-micro-glitch {
+  0% {
+    transform: translateX(0);
+  }
+  30% {
+    transform: translateX(-2px) skewX(-2deg);
+  }
+  65% {
+    transform: translateX(2px) skewX(1.5deg);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+/* 低高さ端末（iPhone SEなど 667px以下）でも確実にスクロールなしで収める微調整 */
+@media (max-height: 700px) {
+  .title-card {
+    padding: 18px 18px;
+    gap: 11px;
+  }
+
+  .title-emblem {
+    width: 68px;
+    height: 68px;
+  }
+
+  .title-emblem img {
+    width: 62px;
+    height: 62px;
+  }
+
+  .question-card {
+    padding: 14px 15px;
+    gap: 6px;
+  }
+
+  .choice-btn {
+    min-height: 46px;
+    padding: 9px 12px;
+  }
+
+  .ending-card {
+    padding: 14px 15px;
+    gap: 8px;
+  }
+
+  .ending-body {
+    gap: 5px;
+    line-height: 1.48;
+  }
+
+  .restart-btn {
+    min-height: 44px;
+  }
+}

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <!-- 文字コード・スマホ表示・ノッチ(safe-area)対応の基本設定 -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="10の質問であなたのタイプを診断します！毎日かんたん性格診断テスト。" />
+  <meta name="theme-color" id="meta-theme-color" content="#38bdf8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="性格診断" />
+
+  <title>毎日かんたん性格診断</title>
+
+  <!-- PWAマニフェスト・アイコン・スタイルシート（すべて相対パス ./ 指定） -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body class="phase-1">
+  <!-- ========================================================================
+       演出用オーバーレイ層（光過敏対策のため点滅は使わず、ノイズと暗影のみ）
+       ======================================================================== -->
+  <div id="noise-overlay" class="overlay-layer noise-layer" aria-hidden="true"></div>
+  <div id="scanline-overlay" class="overlay-layer scanline-layer" aria-hidden="true"></div>
+  <div id="vignette-overlay" class="overlay-layer vignette-layer" aria-hidden="true"></div>
+  <div id="blackout-curtain" class="overlay-layer blackout-layer" aria-hidden="true"></div>
+
+  <!-- ========================================================================
+       スマホ通知風の偽バナー（第3・第4段階で上部からスライド表示）
+       ======================================================================== -->
+  <aside
+    id="fake-banner"
+    class="fake-banner"
+    role="status"
+    aria-live="polite"
+    aria-hidden="true"
+  >
+    <div class="fake-banner-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <circle cx="12" cy="16" r="0.8" fill="currentColor"></circle>
+      </svg>
+    </div>
+    <div class="fake-banner-content">
+      <div class="fake-banner-meta">
+        <span id="fake-banner-app" class="fake-banner-app">システム</span>
+        <span class="fake-banner-time">たった今</span>
+      </div>
+      <p id="fake-banner-text" class="fake-banner-text">まだ画面を閉じないでください</p>
+    </div>
+  </aside>
+
+  <!-- ========================================================================
+       メインアプリコンテナ（iPhone縦画面100dvh内にスクロールなしで収める構成）
+       ======================================================================== -->
+  <div class="app-shell">
+    <!-- 上部ヘッダー：ミニタイトルと常時操作可能な音 ON/OFF ボタン -->
+    <header class="top-bar">
+      <div id="top-brand" class="top-brand">
+        <img src="./icon.svg" alt="" class="top-brand-icon" width="24" height="24" />
+        <span id="top-brand-text" class="top-brand-text">毎日かんたん性格診断</span>
+      </div>
+
+      <button
+        type="button"
+        id="sound-toggle-btn"
+        class="sound-toggle-btn"
+        aria-pressed="false"
+        aria-label="音のオン・オフを切り替え"
+      >
+        <span class="sound-icon" id="sound-icon" aria-hidden="true">
+          <!-- ミュートアイコン（初期状態） -->
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="22" y1="9" x2="16" y2="15"></line>
+            <line x1="16" y1="9" x2="22" y2="15"></line>
+          </svg>
+        </span>
+        <span id="sound-toggle-label">音 OFF</span>
+      </button>
+    </header>
+
+    <!-- メインステージ：4つの画面（タイトル／質問／診断中／エンディング）を切替 -->
+    <main class="main-stage">
+      <!-- ==================== 1. タイトル画面 ==================== -->
+      <section id="screen-title" class="screen screen-title" aria-labelledby="app-title">
+        <div class="title-card">
+          <div class="title-emblem" aria-hidden="true">
+            <img src="./icon.svg" alt="" width="76" height="76" />
+          </div>
+
+          <h1 id="app-title" class="title-heading">毎日かんたん性格診断</h1>
+          <p id="app-subtitle" class="title-subtitle">10の質問であなたのタイプを診断します！</p>
+
+          <div class="title-meta-row" aria-label="診断の目安">
+            <span class="meta-chip">全10問</span>
+            <span class="meta-chip">所要時間 約1分</span>
+            <span class="meta-chip">オフライン対応</span>
+          </div>
+
+          <div class="title-actions">
+            <button type="button" id="btn-start-sound" class="primary-btn">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+              </span>
+              <span>音ありで遊ぶ（推奨）</span>
+            </button>
+
+            <button type="button" id="btn-start-mute" class="secondary-btn">
+              <span>音なしで遊ぶ</span>
+            </button>
+          </div>
+
+          <p class="title-note">直感でいちばん近いものを選んでね</p>
+
+          <!-- エンディングを1つ以上見た後にだけ表示される控えめな記録表示 -->
+          <p id="title-collection" class="title-collection" hidden></p>
+        </div>
+      </section>
+
+      <!-- ==================== 2. 質問画面 ==================== -->
+      <section id="screen-quiz" class="screen screen-quiz" aria-labelledby="question-text" hidden>
+        <!-- 進捗バーエリア -->
+        <div class="progress-block">
+          <div class="progress-header">
+            <span id="progress-label" class="progress-label">質問の進みぐあい</span>
+            <span id="progress-counter" class="progress-counter">1 / 10</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="1" id="progress-bar">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <!-- 質問文カード -->
+        <article id="question-card" class="question-card">
+          <span id="question-tag" class="question-tag">Q1</span>
+          <h2 id="question-text" class="question-text"></h2>
+          <p id="question-whisper" class="question-whisper" aria-live="polite"></p>
+        </article>
+
+        <!-- 選択肢ボタンエリア（第3段階で拒否ボタンが逃げる可動範囲を兼ねる） -->
+        <div id="choices-list" class="choices-list" role="group" aria-label="回答の選択肢"></div>
+
+        <!-- 第3段階から現れる「診断をやめる」リンク（押しても逃げられないギミック） -->
+        <div class="quiz-footer">
+          <button type="button" id="btn-quit-quiz" class="quit-link-btn" hidden>
+            診断をやめてトップへ戻る
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== 3. 診断中ローディング画面（99%停止） ==================== -->
+      <section id="screen-loading" class="screen screen-loading" aria-live="polite" hidden>
+        <div class="loading-card">
+          <div class="loading-ring-wrap" aria-hidden="true">
+            <svg class="loading-ring" viewBox="0 0 120 120" width="124" height="124">
+              <circle class="loading-ring-bg" cx="60" cy="60" r="50"></circle>
+              <circle id="loading-ring-fg" class="loading-ring-fg" cx="60" cy="60" r="50"></circle>
+            </svg>
+            <span id="loading-percent" class="loading-percent">0%</span>
+          </div>
+
+          <h2 id="loading-title" class="loading-title">診断中…</h2>
+          <p id="loading-status" class="loading-status">あなたの性格を分析しています…</p>
+        </div>
+      </section>
+
+      <!-- ==================== 4. 診断結果（メタホラー・エンディング）画面 ==================== -->
+      <section id="screen-ending" class="screen screen-ending" aria-labelledby="ending-title" hidden>
+        <article class="ending-card">
+          <div class="ending-header">
+            <span id="ending-code" class="ending-code">RESULT // END 01</span>
+            <p id="ending-type" class="ending-type"></p>
+            <h2 id="ending-title" class="ending-title"></h2>
+          </div>
+
+          <div id="ending-body" class="ending-body"></div>
+
+          <p id="ending-log" class="ending-log"></p>
+
+          <!-- エンディング回収状況 -->
+          <div class="collection-box" aria-label="エンディング回収状況">
+            <div class="collection-header">
+              <span class="collection-label">エンディング回収状況</span>
+              <span id="collection-count" class="collection-count">1 / 3</span>
+            </div>
+            <ul id="collection-list" class="collection-list"></ul>
+          </div>
+
+          <button type="button" id="btn-restart" class="restart-btn">
+            もう一度最初からやり直す
+          </button>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <!-- ゲーム本体スクリプト（相対パス ./ 指定） -->
+  <script src="./app.js" defer></script>
+</body>
+</html>
